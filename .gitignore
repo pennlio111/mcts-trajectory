@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Per-repo trajectory state — this repo tracks the TOOL, not a trajectory.
+.ai_trajectory.json
+.ai_trajectory.pending.json
+.ai_trajectory.config.json
+.ai_trajectory/
+PROGRESS.md
+
+# Agent worktrees. Each is a full checkout of this same repository with its own
+# .git file, so committing this directory would nest the repo inside itself.
+.claude/worktrees/
+
+# Scratch patches: a transport format between checkouts, not source.
+*.patch
+
+# A local leftover from when another project lived at this path.
+/research-workbench/

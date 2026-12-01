@@ -1,0 +1,110 @@
+{
+  "name": "software",
+  "description": "General software projects: services, modules, schemas, configs, docs and fixtures. Use when the work is feature/bugfix/refactor shaped rather than train/eval shaped.",
+  "artifact_kinds": ["code", "config", "schema", "doc", "dataset", "asset"],
+  "kind_by_ext": {
+    ".py": "code", ".js": "code", ".jsx": "code", ".ts": "code", ".tsx": "code",
+    ".go": "code", ".rs": "code", ".java": "code", ".kt": "code", ".rb": "code",
+    ".c": "code", ".h": "code", ".cc": "code", ".cpp": "code", ".hpp": "code",
+    ".swift": "code", ".sh": "code", ".php": "code", ".ex": "code", ".scala": "code",
+    ".json": "config", ".yaml": "config", ".yml": "config", ".toml": "config",
+    ".ini": "config", ".cfg": "config", ".env": "config", ".tf": "config", ".dockerfile": "config",
+    ".sql": "schema", ".graphql": "schema", ".gql": "schema", ".proto": "schema",
+    ".prisma": "schema", ".avsc": "schema", ".xsd": "schema",
+    ".md": "doc", ".rst": "doc", ".adoc": "doc", ".txt": "doc", ".mdx": "doc",
+    ".csv": "dataset", ".tsv": "dataset", ".jsonl": "dataset", ".parquet": "dataset",
+    ".png": "asset", ".jpg": "asset", ".svg": "asset", ".webp": "asset",
+    ".css": "asset", ".scss": "asset", ".woff2": "asset"
+  },
+  "transient_code_prefixes": ["tmp/", "scratch/", "sandbox/", "experimental/", "spike/"],
+  "permanent_code_hint": "src/, lib/, app/, api/, services/, packages/, tests/",
+  "categories": ["feature", "bugfix", "refactor", "perf", "infra", "test", "docs", "security", "deps", "dx"],
+  "element_categories": {
+    "module":   { "icon": "🧩", "label": "module",   "kinds": ["code"] },
+    "config":   { "icon": "⚙️", "label": "config",   "kinds": ["config"] },
+    "schema":   { "icon": "🗃", "label": "schema",   "kinds": ["schema"] },
+    "data":     { "icon": "📦", "label": "data",     "kinds": ["dataset"] },
+    "doc":      { "icon": "📄", "label": "doc",      "kinds": ["doc"] },
+    "asset":    { "icon": "🎨", "label": "asset",    "kinds": ["asset"] },
+    "env":      { "icon": "🖥", "label": "env",      "kinds": [] }
+  },
+  "synthetic_literals": {
+    "env": ["local dev", "CI", "staging", "production", "docker-compose", "kubernetes"]
+  },
+  "kind_sub_icon": {
+    "code": "💻", "config": "⚙️", "schema": "🗃", "doc": "📄",
+    "dataset": "📦", "asset": "🎨", "other": "📎"
+  },
+  "formula_icons": {
+    "implement_feature": "✨", "bugfix": "🐛", "refactor": "♻️",
+    "schema_migration": "🗃", "perf_tuning": "⚡", "dependency_upgrade": "📦"
+  },
+  "formulas": {
+    "implement_feature": {
+      "name": "implement_feature",
+      "description": "Build a feature: spec/doc + target module + (optional schema, config, asset) → code + tests",
+      "inputs": [
+        ["spec", "doc"],
+        ["target", "module"],
+        ["schema", "schema", "optional"],
+        ["config", "config", "optional"],
+        ["asset", "asset", "optional"],
+        ["env", "env", "optional"]
+      ],
+      "outputs": [["code", "module"], ["tests", "module"]]
+    },
+    "bugfix": {
+      "name": "bugfix",
+      "description": "Fix a defect: failing module + repro data + (optional config) → patched code + regression test",
+      "inputs": [
+        ["failing_module", "module"],
+        ["repro", "data"],
+        ["config", "config", "optional"],
+        ["env", "env", "optional"]
+      ],
+      "outputs": [["patch", "module"], ["regression_test", "module"]]
+    },
+    "refactor": {
+      "name": "refactor",
+      "description": "Restructure without behaviour change: source module + covering tests → refactored module",
+      "inputs": [
+        ["source", "module"],
+        ["covering_tests", "module"],
+        ["doc", "doc", "optional"]
+      ],
+      "outputs": [["refactored", "module"]]
+    },
+    "schema_migration": {
+      "name": "schema_migration",
+      "description": "Evolve a data contract: old schema + consumers + (optional fixture) → new schema + migration",
+      "inputs": [
+        ["old_schema", "schema"],
+        ["consumers", "module"],
+        ["fixture", "data", "optional"],
+        ["env", "env", "optional"]
+      ],
+      "outputs": [["new_schema", "schema"], ["migration", "module"]]
+    },
+    "perf_tuning": {
+      "name": "perf_tuning",
+      "description": "Optimise a hot path: target module + benchmark data + env → tuned code",
+      "inputs": [
+        ["target", "module"],
+        ["benchmark", "data"],
+        ["config", "config", "optional"],
+        ["env", "env"]
+      ],
+      "outputs": [["tuned", "module"]]
+    },
+    "dependency_upgrade": {
+      "name": "dependency_upgrade",
+      "description": "Move a dependency version: manifest + affected modules + CI env → updated manifest",
+      "inputs": [
+        ["manifest", "config"],
+        ["affected", "module"],
+        ["env", "env", "optional"]
+      ],
+      "outputs": [["updated_manifest", "config"]]
+    }
+  }
+}

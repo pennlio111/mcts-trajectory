@@ -1,0 +1,144 @@
+{
+  "version": "1.0",
+  "repo": "/path/to/your/repo",
+  "created_at": "2026-08-07T17:02:07+00:00",
+  "updated_at": "2026-08-07T17:02:08+00:00",
+  "current_state": "S1",
+  "counters": {
+    "S": 1,
+    "A": 1,
+    "O": 1
+  },
+  "states": {
+    "S0": {
+      "id": "S0",
+      "type": "state",
+      "title": "Fresh service",
+      "summary": "Baseline snapshot at trajectory initialization.",
+      "created_at": "2026-08-07T17:02:07+00:00",
+      "parent_action": null,
+      "git": {
+        "commit": "0e61e5734dccb3633e29742915fc3310cc2f893f",
+        "branch": "main",
+        "dirty": false
+      },
+      "artifacts": [],
+      "status": "default",
+      "tags": [
+        "root"
+      ],
+      "git_commit": "0000000"
+    },
+    "S1": {
+      "id": "S1",
+      "type": "state",
+      "title": "Users schema landed",
+      "summary": "- users table exists",
+      "created_at": "2026-08-07T17:02:08+00:00",
+      "parent_action": "A1",
+      "git": {
+        "commit": "0e61e5734dccb3633e29742915fc3310cc2f893f",
+        "branch": "main",
+        "dirty": true
+      },
+      "artifacts": [
+        "schema_e024991b",
+        "app_44f8a7b8",
+        "notes_3ad5b7dd"
+      ],
+      "status": "success",
+      "tags": [
+        "cat:feature"
+      ],
+      "amend_history": [],
+      "git_commit": "0000000"
+    }
+  },
+  "actions": {
+    "A1": {
+      "id": "A1",
+      "type": "action",
+      "title": "Add users table",
+      "hypothesis": "- schema-first keeps the API thin",
+      "commands": [
+        "psql < db/schema.sql"
+      ],
+      "from_state": "S0",
+      "created_at": "2026-08-07T17:02:08+00:00",
+      "status": "complete",
+      "tags": [
+        "schema"
+      ],
+      "amend_history": []
+    }
+  },
+  "observations": {
+    "O1": {
+      "id": "O1",
+      "type": "observation",
+      "title": "Migration applies clean",
+      "summary": "- 0 errors\n- 12ms apply time",
+      "metrics": {
+        "apply_ms": 12
+      },
+      "from_action": "A1",
+      "created_at": "2026-08-07T17:02:08+00:00",
+      "leads_to_state": "S1",
+      "verdict": "success",
+      "tags": [],
+      "amend_history": []
+    }
+  },
+  "artifacts": {
+    "schema_e024991b": {
+      "id": "schema_e024991b",
+      "path": "db/schema.sql",
+      "kind": "schema",
+      "created_at": "2026-08-07T17:02:08+00:00",
+      "originating_state": "S1",
+      "size_bytes": 28,
+      "checksum": null,
+      "description": "users table",
+      "tags": []
+    },
+    "app_44f8a7b8": {
+      "id": "app_44f8a7b8",
+      "path": "src/app.py",
+      "kind": "code",
+      "created_at": "2026-08-07T17:02:08+00:00",
+      "originating_state": "S1",
+      "size_bytes": 17,
+      "checksum": null,
+      "description": "service entrypoint",
+      "tags": []
+    },
+    "notes_3ad5b7dd": {
+      "id": "notes_3ad5b7dd",
+      "path": "notes.mdx",
+      "kind": "doc",
+      "created_at": "2026-08-07T17:02:08+00:00",
+      "originating_state": "S1",
+      "size_bytes": null,
+      "checksum": null,
+      "description": "design note",
+      "tags": []
+    }
+  },
+  "edges": [
+    {
+      "from": "S0",
+      "to": "A1",
+      "kind": "executes"
+    },
+    {
+      "from": "A1",
+      "to": "O1",
+      "kind": "yields"
+    },
+    {
+      "from": "O1",
+      "to": "S1",
+      "kind": "transitions"
+    }
+  ]
+}

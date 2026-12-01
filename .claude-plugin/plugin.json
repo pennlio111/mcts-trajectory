@@ -1,0 +1,20 @@
+{
+  "name": "mcts-trajectory",
+  "version": "0.9.0",
+  "description": "Track exploratory work as a State→Action→Observation tree instead of a linear log. Branches, dead-ends and backtracking stay visible; ships an interactive HTML workbench and a PROGRESS.md that regenerates itself.",
+  "author": {
+    "name": "Peng Li",
+    "url": "https://github.com/pennlio111"
+  },
+  "homepage": "https://github.com/pennlio111/mcts-trajectory",
+  "repository": "https://github.com/pennlio111/mcts-trajectory",
+  "license": "MIT",
+  "keywords": [
+    "research",
+    "experiment-tracking",
+    "project-management",
+    "trajectory",
+    "mcts",
+    "visualization"
+  ]
+}

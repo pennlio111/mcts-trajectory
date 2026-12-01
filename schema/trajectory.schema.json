@@ -1,0 +1,257 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://claude.ai/schemas/mcts-trajectory/v1.json",
+  "title": "MCTS Research Trajectory",
+  "description": "Tree/DAG of State (S<n>) -> Action (A<n>) -> Observation (O<n>) plus an artifact registry.",
+  "type": "object",
+  "required": [
+    "version",
+    "current_state",
+    "counters",
+    "states",
+    "actions",
+    "observations",
+    "artifacts",
+    "edges"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "type": "string" },
+    "repo": { "type": "string" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "current_state": { "type": "string", "pattern": "^S\\d+$" },
+    "counters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["S", "A", "O"],
+      "properties": {
+        "S": { "type": "integer", "minimum": 0 },
+        "A": { "type": "integer", "minimum": 0 },
+        "O": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "states": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/state" }
+    },
+    "actions": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/action" }
+    },
+    "observations": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/observation" }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/artifact" }
+    },
+    "edges": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/edge" }
+    }
+  },
+  "definitions": {
+    "state": {
+      "type": "object",
+      "required": ["id", "type", "title", "created_at", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^S\\d+$" },
+        "type": { "const": "state" },
+        "title": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "parent_action": { "type": ["string", "null"], "pattern": "^A\\d+$" },
+        "git": {
+          "type": "object",
+          "properties": {
+            "commit": { "type": ["string", "null"] },
+            "branch": { "type": ["string", "null"] },
+            "dirty": { "type": "boolean" }
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "status": {
+          "enum": ["default", "success", "paused", "dead_end"]
+        },
+        "known_issues": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Known flaws/limitations of the snapshot. Surfaces in the Loose Ends panel."
+        },
+        "dev_doc": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional pointer to a markdown doc (relative to repo root) where this state is discussed in detail."
+        },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "amend_history": { "$ref": "#/definitions/amend_history" }
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": ["id", "type", "title", "from_state", "created_at", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^A\\d+$" },
+        "type": { "const": "action" },
+        "title": { "type": "string", "minLength": 1 },
+        "hypothesis": { "type": "string" },
+        "commands": { "type": "array", "items": { "type": "string" } },
+        "actioned": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Artifact ids (parent or sibling-branch) this action operated on. Drives child-state inheritance: the new state inherits ONLY these artifacts plus anything it newly produces. Empty = a genuine first-time build with no predecessor artifact."
+        },
+        "from_state": { "type": "string", "pattern": "^S\\d+$" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "status": { "enum": ["in_progress", "complete", "failed"] },
+        "happened": {
+          "type": "object",
+          "required": ["at"],
+          "additionalProperties": false,
+          "properties": {
+            "at": { "type": "string" },
+            "to": { "type": "string" },
+            "note": { "type": "string", "minLength": 1 }
+          },
+          "description": "When it was done, for a step logged later: YYYY-MM, YYYY-MM-DD or an ISO time. created_at stays the time it was logged."
+        },
+        "builds_on": {
+          "type": "string",
+          "minLength": 1,
+          "description": "In words, what this action uses from the step before it when that cannot be a registered artifact. Only needed to start from a failed step's state."
+        },
+        "spent": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "human_h": { "type": "number", "minimum": 0 },
+            "agent_h": { "type": "number", "minimum": 0 },
+            "machine_h": { "type": "number", "minimum": 0 }
+          },
+          "description": "Hours spent on this action, measured or noted when it was done: human_h is people's time, agent_h agents' time, machine_h device time of runs, summed. A missing key means not recorded; 0 means none. Never an estimate."
+        },
+        "kind": {
+          "enum": ["implementation", "decision"],
+          "description": "implementation = code/model/data work executed. decision = a judgement/choice made (e.g. switch tracks, pick a strategy), not an implementation. Default: implementation."
+        },
+        "dev_doc": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional pointer to a markdown doc (relative to repo root) where this action is discussed in detail."
+        },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "amend_history": { "$ref": "#/definitions/amend_history" }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "required": ["id", "type", "title", "from_action", "created_at"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^O\\d+$" },
+        "type": { "const": "observation" },
+        "title": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string" },
+        "metrics": { "type": "object" },
+        "primary_metric": { "$ref": "#/definitions/primary_metric" },
+        "open_questions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Unresolved questions raised by this observation but not answered by the next action. Surfaces in the Loose Ends panel."
+        },
+        "dev_doc": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional pointer to a markdown doc (relative to repo root) where this observation is discussed in detail."
+        },
+        "from_action": { "type": "string", "pattern": "^A\\d+$" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "leads_to_state": { "type": ["string", "null"], "pattern": "^S\\d+$" },
+        "verdict": {
+          "enum": ["success", "dead_end", "insight", "neutral", "pending"]
+        },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "amend_history": { "$ref": "#/definitions/amend_history" }
+      }
+    },
+    "primary_metric": {
+      "type": "object",
+      "required": ["name", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "value": { "type": "number" },
+        "unit": { "type": "string" },
+        "higher_is_better": { "type": "boolean" }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "required": ["id", "path", "kind", "originating_state", "created_at"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1 },
+        "kind": {
+          "description": "Only durable deliverables are artifacts. Eval results / logs / charts / reports are NOT artifacts — eval numbers belong in an observation's metrics.",
+          "enum": [
+            "dataset",
+            "model",
+            "adapter",
+            "prompt",
+            "config",
+            "code"
+          ]
+        },
+        "created_at": { "type": "string", "format": "date-time" },
+        "modified_at": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^S\\d+$" },
+          "description": "States whose step changed this artifact in place. A path is registered once, at originating_state."
+        },
+        "originating_state": { "type": "string", "pattern": "^S\\d+$" },
+        "size_bytes": { "type": ["integer", "null"], "minimum": 0 },
+        "checksum": { "type": ["string", "null"] },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional short label used in the UI in preference to the basename (e.g. 'adapter-v6 (mix_medium_v2_p12)'). Follows docs/NAMING.md."
+        },
+        "description": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": ["from", "to", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "type": "string" },
+        "to": { "type": "string" },
+        "kind": { "enum": ["executes", "yields", "transitions", "amends"] },
+        "note": { "type": "string", "description": "Optional. On a cross-link (transitions, state to action): 'informed by' when the action learned from that state but used nothing it made." }
+      }
+    },
+    "amend_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["at", "reason", "before"],
+        "additionalProperties": false,
+        "properties": {
+          "at": { "type": "string", "format": "date-time" },
+          "reason": { "type": "string", "minLength": 1 },
+          "before": { "type": "object" }
+        }
+      }
+    }
+  }
+}

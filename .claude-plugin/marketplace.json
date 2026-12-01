@@ -1,0 +1,17 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-marketplace.json",
+  "name": "mcts-trajectory",
+  "description": "MCTS-style trajectory tracking for exploratory research and development work.",
+  "owner": {
+    "name": "Peng Li",
+    "url": "https://github.com/pennlio111"
+  },
+  "plugins": [
+    {
+      "name": "mcts-trajectory",
+      "description": "Track exploratory work as a State→Action→Observation tree with an artifact registry, an interactive HTML workbench, and a self-regenerating PROGRESS.md.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}
