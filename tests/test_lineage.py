@@ -192,14 +192,14 @@ class Lineage(unittest.TestCase):
         (self.repo / ".research" / "project.json").write_text(json.dumps(
             {"standard": "research-log/1", "name": "big_repo", "trajectory": ".ai_trajectory.json",
              "updated": "2026-11-24"}))
-        sub = self.repo / "glasses"
+        sub = self.repo / "gripper"
         sub.mkdir()
         run = lambda *a: subprocess.run([sys.executable, "-B", str(CLI), "--repo", str(sub), *a],  # noqa: E731
                                         capture_output=True, text=True)
         self.assertEqual(run("init").returncode, 0)
         (sub / ".research").mkdir()
         f = sub / ".research" / "project.json"
-        card = {"standard": "research-log/1", "name": "glasses", "trajectory": ".ai_trajectory.json",
+        card = {"standard": "research-log/1", "name": "gripper", "trajectory": ".ai_trajectory.json",
                 "updated": "2026-11-24", "parent": "big-repo"}
         for ok in ("big-repo", "big_repo"):
             card["parent"] = ok
